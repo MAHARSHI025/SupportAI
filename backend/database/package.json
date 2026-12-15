@@ -1,0 +1,25 @@
+{
+  "name": "@supportflow/database",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsc && node --env-file-if-exists=../../.env dist/migrate.js"
+  },
+  "dependencies": {
+    "@supportflow/config": "workspace:*",
+    "drizzle-orm": "^0",
+    "pg": "^8",
+    "mongoose": "^9",
+    "ioredis": "^5"
+  },
+  "devDependencies": {
+    "@supportflow/typescript-config": "workspace:*",
+    "typescript": "~5.9.0",
+    "@types/node": "^24",
+    "@types/pg": "^8"
+  }
+}

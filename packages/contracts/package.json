@@ -1,0 +1,17 @@
+{
+  "name": "@supportflow/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@supportflow/typescript-config": "workspace:*",
+    "typescript": "~5.9.0",
+    "@types/node": "^24"
+  }
+}

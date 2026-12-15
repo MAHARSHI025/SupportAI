@@ -1,0 +1,20 @@
+{
+  "name": "@supportflow/config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pino": "^10",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@supportflow/typescript-config": "workspace:*",
+    "typescript": "~5.9.0",
+    "@types/node": "^24"
+  }
+}

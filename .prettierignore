@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+docs/BRIEF.md
+**/dist/
+**/.turbo/
+**/coverage/
+**/migrations/meta/
+.local/

@@ -1,0 +1,42 @@
+{
+  "name": "supportflow-ai",
+  "private": true,
+  "packageManager": "pnpm@10.28.1",
+  "engines": {
+    "node": ">=24.13 <25"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:frontend": "turbo run dev --filter=@supportflow/web",
+    "dev:backend": "turbo run dev --filter=@supportflow/api --filter=@supportflow/worker",
+    "test": "turbo run test",
+    "test:identity": "turbo run build --filter=@supportflow/api && pnpm --filter @supportflow/api test:identity",
+    "typecheck": "turbo run typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:migrate": "turbo run build --filter=@supportflow/config && pnpm --filter @supportflow/database migrate",
+    "db:check": "node --env-file=.env backend/database/scripts/check-local.mjs",
+    "db:start": "node scripts/start-local.mjs && pnpm db:check",
+    "mail:start": "node scripts/start-mail.mjs",
+    "env:init": "node scripts/init-env.mjs",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "hooks": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "eslint": "^10",
+    "globals": "latest",
+    "husky": "^9",
+    "lint-staged": "^16",
+    "prettier": "^3",
+    "turbo": "^2",
+    "typescript": "~5.9.0",
+    "typescript-eslint": "^8"
+  },
+  "lint-staged": {
+    "*.{js,ts,mjs,tsx}": "eslint --max-warnings 0",
+    "*.{js,ts,mjs,tsx,json,md,yml,yaml,css,html}": "prettier --write"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "name": "@supportflow/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "dev": "tsc && node --env-file-if-exists=../../.env --watch dist/main.js",
+    "start": "node dist/main.js",
+    "test": "jest --runInBand",
+    "test:identity": "node --env-file=../../.env node_modules/jest/bin/jest.js --runInBand --testMatch=**/test/identity.integration.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/passport": "^11.0.5",
+    "@nestjs/platform-express": "^11",
+    "@nestjs/swagger": "^11",
+    "@nestjs/throttler": "^6",
+    "@node-rs/argon2": "^2.2.2",
+    "@supportflow/config": "workspace:*",
+    "@supportflow/contracts": "workspace:*",
+    "@supportflow/database": "workspace:*",
+    "class-transformer": "^0.5",
+    "class-validator": "^0.14",
+    "cookie": "^1.1.1",
+    "express": "^5",
+    "helmet": "^8",
+    "nestjs-pino": "^4",
+    "nodemailer": "^10.6.7",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "pino": "^10",
+    "pino-http": "^11",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11",
+    "@supportflow/typescript-config": "workspace:*",
+    "@types/express": "^5",
+    "@types/jest": "^30",
+    "@types/node": "^24",
+    "@types/nodemailer": "^8.0.2",
+    "@types/passport-jwt": "^4.0.2",
+    "@types/supertest": "^6",
+    "jest": "^30",
+    "supertest": "^7",
+    "ts-jest": "^29",
+    "typescript": "~5.9.0"
+  }
+}

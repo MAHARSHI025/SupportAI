@@ -1,0 +1,30 @@
+name: Foundation
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm env:init
+      - run: pnpm verify
+      - run: node scripts/smoke.mjs --offline
+      - name: Check migrations and readiness against dedicated test services
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          MONGODB_URI: ${{ secrets.TEST_MONGODB_URI }}
+          REDIS_URL: ${{ secrets.TEST_REDIS_URL }}
+        run: |
+          test -n "$DATABASE_URL" && test -n "$MONGODB_URI" && test -n "$REDIS_URL" || exit 1
+          pnpm db:migrate
+          pnpm db:migrate
+          node scripts/smoke.mjs

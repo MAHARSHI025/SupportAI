@@ -1,0 +1,41 @@
+{
+  "name": "@supportflow/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@hookform/resolvers": "^7.0.20",
+    "@supportflow/contracts": "workspace:*",
+    "@tanstack/react-query": "^5",
+    "antd": "^6",
+    "axios": "^1",
+    "lucide-react": "latest",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7.93.0",
+    "react-router": "^7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@supportflow/typescript-config": "workspace:*",
+    "@tailwindcss/vite": "^4",
+    "@testing-library/dom": "^10",
+    "@testing-library/react": "^16",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "jsdom": "^28",
+    "tailwindcss": "^4",
+    "typescript": "~5.9.0",
+    "vite": "^8",
+    "vitest": "^4"
+  }
+}
