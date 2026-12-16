@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { Account, Workspace, Device, Team, Role } from '@supportflow/contracts';
 import { api, cache, explain } from '../../app/client';
+import { Confirmation, notify, type Decision } from '../../app/Feedback';
 import { Logo } from './Landing';
 import { Desk } from '../support/Desk';
 type Directory = { workspaces: Workspace[]; invitations: Workspace[] };
@@ -29,6 +30,7 @@ export function WorkspacePage({
   view: 'list' | 'create' | 'team' | 'profile';
 }) {
   const nav = useNavigate();
+  const [decision, ask] = useState<Decision | null>(null);
   const { id } = useParams();
   const [name, setName] = useState('');
   const [timezone, setZone] = useState(local);
@@ -47,11 +49,17 @@ export function WorkspacePage({
       await directory.refetch();
       return result.id;
     },
-    onSuccess: (target) => nav('/w/' + target),
+    onSuccess: (target, invite) => {
+      notify(invite ? 'Workspace joined' : 'Workspace created');
+      nav('/w/' + target);
+    },
   });
   const exit = useMutation({
     mutationFn: (all: boolean) => api('/auth/' + (all ? 'logout-all' : 'logout'), {}),
-    onSuccess: logout,
+    onSuccess: () => {
+      notify('Signed out');
+      logout();
+    },
   });
   const create =
     view === 'create' ||
@@ -61,6 +69,7 @@ export function WorkspacePage({
       !directory.data.invitations.length);
   return (
     <div className="sf-app">
+      <Confirmation decision={decision} close={() => ask(null)} />
       <div className="sf-bar">
         <div className="sf-width">
           <Logo />
@@ -77,7 +86,19 @@ export function WorkspacePage({
             >
               {user.name[0]?.toUpperCase()}
             </Link>
-            <button title="Log out" aria-label="Log out" onClick={() => exit.mutate(false)}>
+            <button
+              title="Log out"
+              aria-label="Log out"
+              disabled={exit.isPending}
+              onClick={() =>
+                ask({
+                  title: 'Log out?',
+                  description: 'You’ll need to sign in again on this device.',
+                  action: 'Log out',
+                  run: () => exit.mutate(false),
+                })
+              }
+            >
               <LogOut size={18} />
             </button>
           </div>
@@ -93,7 +114,7 @@ export function WorkspacePage({
             <button onClick={() => void directory.refetch()}>Retry</button>
           </p>
         ) : view === 'profile' ? (
-          <Profile user={user} logout={() => exit.mutate(true)} />
+          <Profile ask={ask} user={user} logout={() => exit.mutate(true)} />
         ) : create ? (
           <div className="sf-card sf-start">
             <Building2 />
@@ -133,7 +154,7 @@ export function WorkspacePage({
         ) : view === 'team' ? (
           selected ? (
             <Desk key={selected.id} workspace={selected} user={user}>
-              <TeamPage workspace={selected} />
+              <TeamPage ask={ask} workspace={selected} />
             </Desk>
           ) : (
             <p>
@@ -146,6 +167,7 @@ export function WorkspacePage({
             <p>Signed in as {user.email}</p>
             {directory.data.invitations.map((w) => (
               <div className="sf-card sf-row" key={w.id}>
+                <Building2 size={24} />
                 <div>
                   <strong>{w.name}</strong>
                   <p>Invited as {w.role}</p>
@@ -161,6 +183,7 @@ export function WorkspacePage({
             ))}
             {directory.data.workspaces.map((w) => (
               <Link className="sf-card sf-row" key={w.id} to={'/w/' + w.id}>
+                <Building2 size={24} />
                 <div>
                   <strong>{w.name}</strong>
                   <p>
@@ -182,20 +205,20 @@ export function WorkspacePage({
   );
 }
 
-function TeamPage({ workspace: w }: { workspace: Workspace }) {
+function TeamPage({ workspace: w, ask }: { workspace: Workspace; ask: (d: Decision) => void }) {
   const base = '/workspaces/' + w.id;
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Role>('agent');
-  const [notice, setNotice] = useState('');
+
   const team = useQuery({ queryKey: ['team', w.id], queryFn: () => api<Team>(base + '/team') });
   const update = useMutation({
     mutationFn: ({ id, role }: { id?: string; role: Role }) =>
       id
         ? api(base + '/members/' + id, { role }, 'PATCH')
         : api(base + '/invitations', { role, email: email.trim() }),
-    onMutate: () => setNotice(''),
+
     onSuccess: (_, v) => {
-      setNotice(v.id ? 'Role updated.' : 'Invitation sent to ' + email + '.');
+      notify(v.id ? 'Role updated.' : 'Invitation sent to ' + email + '.');
       if (!v.id) setEmail('');
     },
     onSettled: () => cache.invalidateQueries({ queryKey: ['team', w.id] }),
@@ -258,7 +281,7 @@ function TeamPage({ workspace: w }: { workspace: Workspace }) {
               </form>
             </section>
           )}
-          {notice && <p role="status">{notice}</p>}
+
           {update.error && <p role="alert">{explain(update.error)}</p>}
           <section className="sf-card">
             <h2>
@@ -276,7 +299,22 @@ function TeamPage({ workspace: w }: { workspace: Workspace }) {
                     aria-label={'Role for ' + m.name}
                     value={m.role}
                     disabled={update.isPending}
-                    onChange={(e) => update.mutate({ id: m.id, role: e.target.value as Role })}
+                    onChange={(e) => {
+                      const next = e.target.value as Role;
+                      ask({
+                        title: 'Change team role?',
+                        description:
+                          'Change ' +
+                          m.name +
+                          ' from ' +
+                          m.role +
+                          ' to ' +
+                          next +
+                          '? This changes their workspace permissions.',
+                        action: 'Change role',
+                        run: () => update.mutate({ id: m.id, role: next }),
+                      });
+                    }}
                   >
                     {roles.map((r) => (
                       <option key={r}>{r}</option>
@@ -303,14 +341,25 @@ function TeamPage({ workspace: w }: { workspace: Workspace }) {
   );
 }
 
-function Profile({ user, logout }: { user: Account; logout: () => void }) {
+function Profile({
+  user,
+  logout,
+  ask,
+}: {
+  user: Account;
+  logout: () => void;
+  ask: (d: Decision) => void;
+}) {
   const sessions = useQuery({
     queryKey: ['sessions', user.id],
     queryFn: () => api<Device[]>('/auth/sessions'),
   });
   const revoke = useMutation({
     mutationFn: (id: string) => api('/auth/sessions/' + id, undefined, 'DELETE'),
-    onSuccess: () => sessions.refetch(),
+    onSuccess: () => {
+      notify('Device signed out');
+      return sessions.refetch();
+    },
   });
   return (
     <>
@@ -334,11 +383,35 @@ function Profile({ user, logout }: { user: Account; logout: () => void }) {
               </strong>
               <p>{s.device}</p>
             </div>
-            {!s.current && <button onClick={() => revoke.mutate(s.id)}>Revoke</button>}
+            {!s.current && (
+              <button
+                disabled={revoke.isPending}
+                onClick={() =>
+                  ask({
+                    title: 'Revoke access?',
+                    description: 'This will sign out ' + s.device + '.',
+                    action: 'Revoke access',
+                    run: () => revoke.mutate(s.id),
+                  })
+                }
+              >
+                Revoke
+              </button>
+            )}
           </div>
         ))}
       </section>
-      <button className="sf-btn" onClick={logout}>
+      <button
+        className="sf-btn"
+        onClick={() =>
+          ask({
+            title: 'Log out everywhere?',
+            description: 'This ends every active session, including this one.',
+            action: 'Log out everywhere',
+            run: logout,
+          })
+        }
+      >
         Log out everywhere
       </button>
     </>

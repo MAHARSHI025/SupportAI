@@ -8,7 +8,7 @@ import {
   CircleDashed,
   Database,
   FileJson2,
-  Layers,
+  MessagesSquare,
   Leaf,
   Moon,
   RefreshCw,
@@ -26,6 +26,7 @@ const services = [
   ['redis', 'Redis', 'Cache & queues', Zap],
 ] as const;
 
+import { notify } from '../../app/Feedback';
 export function StatusPage() {
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
   const query = useQuery({
@@ -59,12 +60,12 @@ export function StatusPage() {
       <div className={'shell ' + (dark ? 'dark' : '')}>
         <header>
           <div className="frame flex items-center justify-between">
-            <div className="brand flex items-center">
+            <a href="/" className="brand flex items-center">
               <span>
-                <Layers size={23} strokeWidth={2.4} />
+                <MessagesSquare size={23} strokeWidth={2.4} />
               </span>
               SupportFlow <b>AI</b>
-            </div>
+            </a>
             <nav className="flex items-center gap-4">
               {import.meta.env.DEV && (
                 <a
@@ -107,7 +108,18 @@ export function StatusPage() {
               size="large"
               loading={isFetching}
               icon={<RefreshCw size={16} />}
-              onClick={() => void query.refetch()}
+              onClick={() =>
+                void query
+                  .refetch()
+                  .then((result) =>
+                    notify(
+                      result.isError
+                        ? 'Could not refresh service status'
+                        : 'Service status refreshed',
+                      result.isError,
+                    ),
+                  )
+              }
             >
               {isError ? 'Retry' : 'Refresh'}
             </Button>

@@ -8,6 +8,7 @@ import {
   type Customer,
   type Page,
 } from '@supportflow/contracts';
+import { notify } from '../../app/Feedback';
 import { DateStamp, Pager, Options, SearchBox, State, label, useDesk, useRead } from './shared';
 
 export function Queue({ customer }: { customer?: Customer }) {
@@ -34,13 +35,29 @@ export function Queue({ customer }: { customer?: Customer }) {
   return (
     <>
       <div className="sd-head">
-        {customer ? <h2>Ticket history</h2> : <h1>Tickets</h1>}
+        {customer ? (
+          <h2>Ticket history</h2>
+        ) : (
+          <div>
+            <h1>Tickets</h1>
+            <p>Track requests, priorities and assignments.</p>
+          </div>
+        )}
         <div className="sd-actions">
           <button
             aria-label="Refresh tickets"
             title="Refresh tickets"
             disabled={list.isFetching}
-            onClick={() => void list.refetch()}
+            onClick={() =>
+              void list
+                .refetch()
+                .then((result) =>
+                  notify(
+                    result.isError ? 'Could not refresh tickets' : 'Tickets refreshed',
+                    result.isError,
+                  ),
+                )
+            }
           >
             <RefreshCw size={17} />
           </button>
@@ -57,7 +74,7 @@ export function Queue({ customer }: { customer?: Customer }) {
       </div>
       {!customer && (
         <>
-          <div className="sd-tools">
+          <div className="sd-tools sd-filters">
             <SearchBox
               key={query.get('q')}
               value={query.get('q') || ''}
@@ -106,7 +123,7 @@ export function Queue({ customer }: { customer?: Customer }) {
             {query.size > 0 && <button onClick={() => update({}, true)}>Clear</button>}
           </div>
           {filters && (
-            <div className="sd-tools">
+            <div className="sd-tools sd-filters">
               {(
                 [
                   ['departmentId', 'departments', departments],

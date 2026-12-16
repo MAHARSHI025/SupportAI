@@ -1,5 +1,8 @@
 import type { WidgetConfig } from '@supportflow/contracts';
 import { useMutation } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { Copy } from 'lucide-react';
+import { notify } from '../../app/Feedback';
 import { api } from '../../app/client';
 import { State, Submit, useDesk, useRead, value } from '../support/shared';
 export function WidgetSettings() {
@@ -11,9 +14,23 @@ export function WidgetSettings() {
 }
 function Editor({ config: c, refresh }: { config: WidgetConfig; refresh: () => void }) {
   const { base } = useDesk();
+  const script = useRef<HTMLTextAreaElement>(null);
+  async function copy() {
+    if (!script.current) return;
+    try {
+      await navigator.clipboard.writeText(script.current.value);
+      notify('Embed script copied');
+    } catch {
+      script.current?.select();
+      notify('Copy the selected script manually', true);
+    }
+  }
   const mutation = useMutation({
     mutationFn: (body: object) => api(base + '/widget', body, 'PUT'),
-    onSuccess: refresh,
+    onSuccess: () => {
+      notify('Widget settings saved');
+      refresh();
+    },
   });
   return (
     <>
@@ -72,6 +89,7 @@ function Editor({ config: c, refresh }: { config: WidgetConfig; refresh: () => v
           <p>Paste the script into a page on an allowed website.</p>
           <textarea
             readOnly
+            ref={script}
             aria-label="Embed script"
             onFocus={(e) => e.target.select()}
             value={
@@ -83,6 +101,9 @@ function Editor({ config: c, refresh }: { config: WidgetConfig; refresh: () => v
             }
           />
           <div className="sd-tools">
+            <button className="sd-outline" onClick={() => void copy()}>
+              <Copy size={16} /> Copy script
+            </button>
             <a target="_blank" rel="noreferrer" href={'/widget-demo.html?key=' + c.key}>
               Open demo ↗
             </a>

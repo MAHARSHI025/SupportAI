@@ -1,8 +1,10 @@
 import axios from 'axios';
 import type { SignIn, Success } from '@supportflow/contracts';
-import { QueryClient } from '@tanstack/react-query';
+import { notify } from './Feedback';
+import { MutationCache, QueryClient } from '@tanstack/react-query';
 
 export const cache = new QueryClient({
+  mutationCache: new MutationCache({ onError: (error) => notify(explain(error), true) }),
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 const http = axios.create({

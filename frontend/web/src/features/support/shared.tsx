@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { ArrowLeft, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { Catalog, Revision, Values } from '@supportflow/contracts';
+import { notify } from '../../app/Feedback';
 import { api, cache, explain } from '../../app/client';
 
 export const DeskContext = createContext<
@@ -21,6 +22,21 @@ export function useSave(path: string, method: string, done?: (row: Revision) => 
     onSuccess: async (row) => {
       await cache.invalidateQueries({ queryKey: [base] });
       if (path === '/settings') await cache.invalidateQueries({ queryKey: ['directory'] });
+      const resource = path.split('/')[1]!;
+      const names: Record<string, string> = {
+        tickets: 'Ticket',
+        customers: 'Customer',
+        fields: 'Field',
+        categories: 'Category',
+        departments: 'Department',
+        settings: 'Settings',
+      };
+      notify(
+        names[resource] +
+          (method === 'POST' && ['tickets', 'customers'].includes(resource)
+            ? ' created'
+            : ' saved'),
+      );
       done?.(row);
     },
   });
@@ -55,11 +71,7 @@ export function Submit({
       <button className="sf-btn" disabled={mutation.isPending}>
         {mutation.isPending ? 'Saving…' : children}
       </button>
-      {mutation.error ? (
-        <p role="alert">{issue(mutation.error)}</p>
-      ) : mutation.isSuccess ? (
-        <p role="status">Saved</p>
-      ) : null}
+      {mutation.error ? <p role="alert">{issue(mutation.error)}</p> : null}
     </div>
   );
 }

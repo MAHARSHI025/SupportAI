@@ -14,6 +14,7 @@ interface Props {
   visible?: boolean;
   unread?: (n: number) => void;
 }
+import { notify } from '../../app/Feedback';
 export function Thread({
   conn,
   id,
@@ -109,6 +110,7 @@ export function Thread({
       note(false);
       void history.refetch();
     } catch (e) {
+      notify('Message failed. Retry to resend.', true);
       fail(e instanceof Error ? e.message + ' Retry to resend.' : 'Message failed. Retry.');
     } finally {
       saving(false);
@@ -126,6 +128,7 @@ export function Thread({
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     } catch {
+      notify('Unable to download this file', true);
       fail('Unable to download this file.');
     }
   }

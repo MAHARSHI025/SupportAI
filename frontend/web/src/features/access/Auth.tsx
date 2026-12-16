@@ -31,6 +31,7 @@ const copy = {
     'Update password',
   ],
 };
+import { notify } from '../../app/Feedback';
 export type Mode = keyof typeof copy;
 export function Auth({
   mode,
@@ -82,10 +83,12 @@ export function Auth({
           'POST',
           false,
         );
+        notify(login ? 'Signed in' : 'Email verified');
         onSignIn(signed);
         navigate('/workspaces', { replace: true });
       } else if (mode === 'reset-password') {
         await api('/auth/reset-password', { token, password: values.password });
+        notify('Password updated');
         onReset?.();
         navigate('/login', { replace: true, state: { reset: true } });
       } else {
@@ -93,9 +96,11 @@ export function Auth({
           '/auth/' + (signup ? 'register' : 'forgot-password'),
           signup ? { email: values.email, name: values.name } : { email: values.email },
         );
+        notify('Check your inbox for the next step');
         setSent(values.email ?? '');
       }
     } catch (error) {
+      notify(explain(error), true);
       setNotice(explain(error));
     }
   });

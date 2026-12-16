@@ -322,3 +322,130 @@ li {
     animation: none !important;
   }
 }
+.sf-toasts,
+.sf-popup {
+  font:
+    500 14px/1.5 'Inter Variable',
+    sans-serif;
+  color: #201f39;
+}
+.sf-toasts {
+  position: fixed;
+  z-index: 2000;
+  right: 18px;
+  bottom: 20px;
+  width: min(365px, calc(100% - 36px));
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+.sf-toast,
+.sf-popup-title,
+.sf-confirm,
+.sf-step,
+.sf-popup .sf-actions button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sf-toast {
+  background: white;
+  border: 1px solid #dedfec;
+  border-radius: 14px;
+  box-shadow: 0 8px 36px #21204b25;
+  padding: 13px 15px;
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+}
+.sf-toast > svg {
+  color: #008563;
+  flex: none;
+  width: 21px;
+}
+.sf-toast.error > svg {
+  color: #c33950;
+}
+.sf-toast button,
+.sf-popup-title button {
+  margin-left: auto;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 7px;
+  color: #626681;
+  flex: none;
+}
+.sf-toast button:hover,
+.sf-popup-title button:hover {
+  background: #f0f0fa;
+}
+.sf-popup {
+  margin: auto;
+  background: white;
+  width: min(430px, 92vw);
+  border-radius: 20px;
+  box-shadow: 0 24px 80px #14133538;
+}
+.sf-popup::backdrop {
+  background: #14133170;
+  backdrop-filter: blur(4px);
+}
+.sf-popup > div {
+  padding: 24px;
+}
+.sf-popup-title {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.sf-popup p {
+  color: #65647b;
+  margin: 14px 0 24px;
+  font-weight: 400;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.sf-popup h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  font-weight: 660;
+}
+.sf-step {
+  margin: 20px 0 14px;
+  color: #5140bf;
+  background: #f2efff;
+  padding: 16px;
+  border-radius: 14px;
+}
+.sf-confirm,
+.sf-popup .sf-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.sf-confirm button {
+  border: 1px solid #dedfea;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sf-confirm button:last-child {
+  background: #bb2944;
+  color: white;
+  border-color: transparent;
+}
+.sf-confirm button:hover {
+  filter: brightness(0.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-popup[open],
+  .sf-toast,
+  .sf-sample {
+    animation: sf-appear 0.22s ease-out;
+  }
+  @keyframes sf-appear {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

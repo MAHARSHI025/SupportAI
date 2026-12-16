@@ -32,13 +32,16 @@ export function Customers() {
   return (
     <>
       <div className="sd-head">
-        <h1>Customers</h1>
+        <div>
+          <h1>Customers</h1>
+          <p>Find contact details and ticket history.</p>
+        </div>
         <Link className="sf-btn" to={root + '/customers/new'}>
           <Plus size={17} />
           New customer
         </Link>
       </div>
-      <div className="sd-tools">
+      <div className="sd-tools sd-filters">
         <SearchBox
           key={query.get('q')}
           value={query.get('q') || ''}
@@ -62,6 +65,7 @@ export function Customers() {
           <option value="recent">Recently updated</option>
           <option value="name">Name A–Z</option>
         </select>
+        {query.size > 0 && <button onClick={() => set({})}>Clear</button>}
       </div>
       {!list.data || list.error ? (
         <State error={list.error} retry={list.refetch} />
@@ -79,7 +83,9 @@ export function Customers() {
                   <span>{c.company}</span>
                   <p>{c.phone}</p>
                 </div>
-                <span className="sd-badge">{c.active ? 'Active' : 'Archived'}</span>
+                <span className={c.active ? 'sd-badge' : 'sd-badge closed'}>
+                  {c.active ? 'Active' : 'Archived'}
+                </span>
               </Link>
             ))}
             {!list.data.items.length && (

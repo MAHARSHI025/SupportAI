@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Inbox as InboxIcon, SlidersHorizontal } from 'lucide-react';
 import type { Conversation, Page, Ticket } from '@supportflow/contracts';
+import { Confirmation, notify } from '../../app/Feedback';
 import { chatAccess } from '../../app/client';
 import { useDesk, SearchBox, Pager, split, useRead } from '../support/shared';
 import { Thread } from './Thread';
@@ -150,6 +151,7 @@ function Routing({
   const [error, fail] = useState('');
   const tickets = useRead<Page<Ticket>>('/tickets?q=' + encodeURIComponent(search), open);
   const roster = departments.find((d) => d.id === dept);
+  const [confirmClose, ask] = useState(false);
   async function update(closed: boolean) {
     saving(true);
     try {
@@ -162,9 +164,17 @@ function Routing({
         closed,
         version: t.version,
       });
+      notify(
+        closed === t.closed
+          ? 'Conversation updated'
+          : closed
+            ? 'Conversation closed'
+            : 'Conversation reopened',
+      );
       toggle(false);
       reset();
     } catch (e) {
+      notify('Could not update the conversation', true);
       fail(e instanceof Error ? e.message : 'Could not save changes.');
       reset();
     } finally {
@@ -173,6 +183,20 @@ function Routing({
   }
   return (
     <div className="chat-routing">
+      <Confirmation
+        close={() => ask(false)}
+        decision={
+          confirmClose
+            ? {
+                title: 'Close conversation?',
+                description:
+                  'Save your changes and move this chat to closed conversations. You can reopen it later.',
+                action: 'Close conversation',
+                run: () => void update(true),
+              }
+            : null
+        }
+      />
       <div className="sd-chosen">
         <div>
           <strong>{t.name}</strong> {t.rating && '★ ' + t.rating}
@@ -243,7 +267,7 @@ function Routing({
           <button className="sf-btn" disabled={busy} onClick={() => void update(t.closed)}>
             Save
           </button>
-          <button disabled={busy} onClick={() => void update(!t.closed)}>
+          <button disabled={busy} onClick={() => (t.closed ? void update(false) : ask(true))}>
             {t.closed ? 'Reopen' : 'Close conversation'}
           </button>
           {error && (
