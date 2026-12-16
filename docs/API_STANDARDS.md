@@ -1,5 +1,9 @@
 # HTTP contract
 
+The [chat protocol](CHAT.md) documents the HTTP widget configuration and visitor session endpoints, acknowledged Socket.IO requests and exclusive sequence pagination.
+
+The [Phase 3 API](SUPPORT.md) uses versioned PUT for complete customer, ticket and settings edits. Lists currently return 20 rows per page and a more flag. Cursor pagination is planned.
+
 GET /health/live returns 200 when the process responds. GET /health/ready returns 200 only when PostgreSQL with vector, MongoDB and Redis pass a bounded check. Otherwise it returns 503 with sanitized checks. Optional AI and email never gate liveness. Development Swagger UI is at /docs.
 
 Success carries success=true, message, data and meta.requestId. Failure carries success=false, statusCode, code, message, errors and requestId. Readiness failure also includes checks. Match the generated X-Request-Id header. No raw exceptions, query strings or credentials.

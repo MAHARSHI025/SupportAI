@@ -20,6 +20,10 @@ flowchart LR
 
 ## Module dependencies
 
+Phase 4 adds the [live chat gateway](CHAT.md) above SupportModule. Socket.IO uses WebSocket transport and a Redis adapter. Redis notifications invalidate authenticated clients' views. MongoDB stores permanent messages. Widget configuration and membership remain in PostgreSQL. The iframe launcher and standalone page share the visitor client and never restore a staff session.
+
+Phase 3 [support](SUPPORT.md) imports the registered identity module once. The routing catalog, customer directory and ticket workflow share an authorized PostgreSQL transaction. The React workspace reads shared lifecycle rules from the contracts package. The server checks all transitions independently. Pending outbox events remain in PostgreSQL until Phase 5.
+
 ```mermaid
 flowchart TD
   HTTP[HTTP controllers] --> Health --> Stores[Store probes]

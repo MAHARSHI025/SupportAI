@@ -14,6 +14,7 @@ import {
 import type { Account, Workspace, Device, Team, Role } from '@supportflow/contracts';
 import { api, cache, explain } from '../../app/client';
 import { Logo } from './Landing';
+import { Desk } from '../support/Desk';
 type Directory = { workspaces: Workspace[]; invitations: Workspace[] };
 const zones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
 const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -82,7 +83,7 @@ export function WorkspacePage({
           </div>
         </div>
       </div>
-      <main className="sf-desk">
+      <main className={selected ? 'sf-desk sf-support' : 'sf-desk'}>
         {exit.error && <p role="alert">{explain(exit.error)}</p>}
         {directory.isPending ? (
           <p role="status">Loading workspaces…</p>
@@ -131,7 +132,9 @@ export function WorkspacePage({
           </div>
         ) : view === 'team' ? (
           selected ? (
-            <TeamPage key={selected.id} workspace={selected} />
+            <Desk key={selected.id} workspace={selected} user={user}>
+              <TeamPage workspace={selected} />
+            </Desk>
           ) : (
             <p>
               Workspace unavailable. <Link to="/workspaces">Return to workspaces</Link>

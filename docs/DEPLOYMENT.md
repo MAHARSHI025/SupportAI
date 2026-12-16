@@ -1,5 +1,9 @@
 # Deployment design
 
+Phase 4 requires migration 0004, WebSocket upgrades on /socket.io, a shared Redis service and write access to the configured MongoDB database. Serve the launcher and customer page with the [widget origin controls](CHAT.md). Local development uses the Vite proxy.
+
+For Phase 3 run `pnpm db:migrate` before starting the updated API. The local database role must enforce row security. Retain pending outbox rows for the future automation relay.
+
 Build with `pnpm install --frozen-lockfile` and `pnpm build`. Serve `frontend/web/dist` as static files with a single-page fallback. Set VITE_API_URL at build time or forward /health and future /api requests to the API. Provide the backend environment variables through the hosting platform. After migrations, run `node backend/api/dist/main.js` and `node backend/worker/dist/main.js` as separate unprivileged processes from the workspace root with their dependencies installed.
 
 Pushes and pull requests run isolated tests and an offline smoke check. A manual Foundation workflow run also applies migrations twice and probes real services. Configure TEST_DATABASE_URL, TEST_MONGODB_URI and TEST_REDIS_URL as repository secrets for dedicated test instances before using this mode. Never target production from the test workflow.

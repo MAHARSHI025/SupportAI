@@ -1,6 +1,6 @@
 # SupportFlow AI
 
-A multi-tenant support platform in development. Phase 2 adds verified accounts, recovery, devices and workspace teams. See [progress](docs/PROGRESS.md) and [the identity guide](docs/IDENTITY.md).
+A multi-tenant support platform in development. Phase 4 adds a live inbox, standalone customer chat and an embeddable widget. See [chat setup](docs/CHAT.md), [the ticket workflow](docs/SUPPORT.md), [progress](docs/PROGRESS.md) and [identity](docs/IDENTITY.md).
 
 ## Find your code
 
@@ -11,6 +11,8 @@ frontend/
       main.tsx          React entry and providers
       app/              Routing, session coordination and API client
       features/access/  Homepage, authentication, onboarding and teams
+      features/support/ Ticket queue, history, customers and settings
+      features/chat/    Agent inbox, customer chat, widget and socket client
       features/status/  Health requests, screen and tests
       style.css         Theme and responsive styles
 backend/
@@ -20,6 +22,8 @@ backend/
       app.module.ts     Dependency injection and middleware
       health/           Probe endpoints and checks
       identity/         Accounts, sessions, permissions and workspaces
+      support/          Tenant-scoped support API and ticket lifecycle
+      chat/             Visitor access, widget settings, gateway and message store
       http.ts           Response formatting and errors
     test/               API integration tests
   worker/               Independent Nest process for future jobs

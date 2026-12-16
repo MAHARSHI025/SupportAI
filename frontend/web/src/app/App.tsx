@@ -14,7 +14,7 @@ const modes: Mode[] = ['login', 'signup', 'forgot-password', 'reset-password', '
 const pages = {
   list: '/workspaces',
   create: '/onboarding',
-  team: '/w/:id',
+  team: '/w/:id/*',
   profile: '/profile',
 } as const;
 export function App() {

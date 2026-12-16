@@ -8,7 +8,7 @@
     "dev": "tsc && node --env-file-if-exists=../../.env --watch dist/main.js",
     "start": "node dist/main.js",
     "test": "jest --runInBand",
-    "test:identity": "node --env-file=../../.env node_modules/jest/bin/jest.js --runInBand --testMatch=**/test/identity.integration.ts"
+    "test:identity": "tsc -p tsconfig.test.json --outDir dist/integration --declaration false && node --env-file=../../.env --test dist/integration/test/identity.integration.js"
   },
   "dependencies": {
     "@nestjs/common": "^11",
@@ -16,6 +16,10 @@
     "@nestjs/jwt": "^11.0.2",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^11",
+    "@nestjs/platform-socket.io": "11.2.13",
+    "@nestjs/websockets": "11.2.13",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "socket.io": "^4.8.1",
     "@nestjs/swagger": "^11",
     "@nestjs/throttler": "^6",
     "@node-rs/argon2": "^2.2.2",
@@ -46,7 +50,9 @@
     "@types/passport-jwt": "^4.0.2",
     "@types/supertest": "^6",
     "jest": "^30",
+    "expect": "^30",
     "supertest": "^7",
+    "socket.io-client": "^4.8.1",
     "ts-jest": "^29",
     "typescript": "~5.9.0"
   }

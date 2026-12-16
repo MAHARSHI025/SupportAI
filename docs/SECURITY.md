@@ -12,7 +12,13 @@ Validate server configuration before binding. Keep credentials in ignored enviro
 4. Require server-derived business_id in repositories. Set transaction-local PostgreSQL context on the same pooled connection with parameterized set_config. Apply USING and WITH CHECK policies, FORCE RLS and a runtime role without ownership or bypass. Test missing context, pooled reuse, forged IDs and cross-business updates.
 5. Scope every Mongo filter, Redis key, queue job, vector lookup, file path, report and socket join. Reauthorize jobs, room events and downloads. Validate widget origin, short-lived capabilities and participant identity.
 
+## Phase 3 support access
+
+All active workspace members can read and edit the shared customer and ticket queue, including internal notes. Departments filter assignment eligibility. They do not restrict visibility. Managers, admins and owners can configure rosters and categories. Only admins and owners can change preferences or field definitions. Customer email is unique within one business. Every support table forces row security. Composite keys prevent cross-tenant references. Audit and outbox entries exclude contact details and free text. Tenant databases and backups still contain personal data and require protection.
+
 ## Subsequent threats
+
+See [chat security and local limits](CHAT.md) for the Phase 4 visitor identity, private attachment rules and WebSocket authorization. The allowed host list is an embedding control. Never trust an unverified visitor email for customer identity. Protect the chat origin and the local resume secret. Use staff-only access for internal notes. A team read receipt does not identify an individual employee.
 
 - Prevent stored script injection with output encoding, restrictive CSP and sanitized rich text. Verify private uploads by size, type, signature and scan before release. Use short-lived signed URLs.
 - Validate webhook signatures over raw bodies, timestamps and event uniqueness. Restrict outbound destinations, private address resolution and redirects. Keep secrets out of logs and clients.

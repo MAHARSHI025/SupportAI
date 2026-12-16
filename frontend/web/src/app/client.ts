@@ -12,6 +12,14 @@ const http = axios.create({
   headers: { 'X-SupportFlow': 'web' },
 });
 let session: SignIn | undefined;
+export async function chatAccess() {
+  const raw = session?.accessToken;
+  if (raw) {
+    const payload = JSON.parse(atob(raw.split('.')[1]!.replaceAll('-', '+').replaceAll('_', '/')));
+    if (payload.exp * 1000 > Date.now() + 10000) return raw;
+  }
+  return (await restore()).accessToken;
+}
 let pending: Promise<SignIn> | undefined;
 const channel =
   typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('supportflow:session');

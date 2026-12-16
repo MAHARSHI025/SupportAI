@@ -87,7 +87,8 @@ export class WorkspaceRepository {
       await tx.scope('business_id', id);
       const member = await tx.one<Membership>(
         `SELECT m.role,ARRAY(SELECT permission FROM role_permissions WHERE role=m.role) AS permissions
- FROM business_members m JOIN businesses b ON b.id=m.business_id WHERE m.user_id=$1 AND b.id=$2 AND m.active AND b.active FOR SHARE OF m,b`,
+ FROM business_members m JOIN businesses b ON b.id=m.business_id WHERE m.user_id=$1 AND b.id=$2 AND m.active AND b.active
+ FOR SHARE OF m ${permission === 'settings:manage' ? 'FOR UPDATE' : 'FOR SHARE'} OF b`,
         [user.id, id],
       );
       if (!member) throw new NotFoundException();

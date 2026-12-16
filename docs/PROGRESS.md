@@ -1,5 +1,28 @@
 # SupportFlow AI progress
 
+## Phase 4 · Live communication
+
+Added [live chat and widget setup](CHAT.md), an authenticated agent inbox, queue filtering, presence, typing, private notes, message replies, receipts, private attachments, manual routing and links to tickets. Widget access starts disabled. The Phase 4 guide records security boundaries and remaining limitations. Phase 5 covers automation and background jobs.
+
+The local database suite now runs under Node's native test runner. Its five tests cover the existing account and ticket workflows plus real Socket.IO clients, denied origins, cross-workspace and cross-visitor rejection, duplicate requests, attachment visibility, receipts, missed messages, assignment, ratings, close, reopen, widget disablement and clean shutdown. Temporary PostgreSQL and MongoDB test data use a random isolated name. The API unit tests still run in Jest.
+
+### Phase 4 local verification
+
+Applied migration 0004 twice. The database integration suite passed all five tests, the API unit suite passed all six and all ten React tests passed. Both the production Vite build and TypeScript API build passed. ESLint passed. Under local memory pressure the frontend suite used one shared Vitest thread. Two fresh worker processes had timed out in an earlier run. No external website or cloud environment was changed.
+
+## Phase 3 · Core support workflow
+
+Added [workspace support](SUPPORT.md) with departments and agent rosters, settings, categories, custom fields, customer profiles, ticket management, activity history, audit and outbox. Applied migration 0003 twice locally. PostgreSQL, Redis and MongoDB passed read/write checks.
+
+The local integration suite now covers cross-workspace references, agent restrictions, stale versions, simultaneous allocation, resolution, closure, reopening, activity records and transactional outbox entries. See the support guide for limits and follow-up work. Phase 4 is realtime communication.
+
+### Local verification on 16 December 2026
+
+- `pnpm db:start`, `pnpm mail:start` and two `pnpm db:migrate` runs succeeded. No new packages were required.
+- `pnpm test:identity` passed all four integration tests in an isolated PostgreSQL schema. Six concurrent requests received HELP-00001 through HELP-00006. Competing edits returned one 200 and one 409.
+- `pnpm verify` passed formatting, lint, type checks, seven React tests, six API tests and production builds. The React journeys use a mocked HTTP client. A signed-in browser walkthrough remains unverified.
+- `node scripts/smoke.mjs` passed for the built API and worker. The running frontend proxy returned healthy store checks, registered support routes and 401 for an unauthenticated ticket read.
+
 ## Phase 2 · Identity and workspace access
 
 Added a public homepage, email verification and recovery, Passport sessions with refresh rotation and replay detection, workspace onboarding, team membership and invitations. The earlier status screen is at /status. Read [the account flow and its limits](IDENTITY.md).
@@ -33,4 +56,4 @@ The project started in an empty directory. All source and configuration files ar
 - Applied `pnpm db:migrate` twice and confirmed one migration record. The PostgreSQL application role is a non-superuser. The cluster administrator installed the vector extension in advance.
 - Verified local writes, reads, vector distance and Redis TTL via `pnpm db:check`. Stopped the two new services, restarted them using `pnpm db:start` and verified repeated starts. The real API smoke check returned 200 for liveness and readiness.
 - Fixed a cold-start Redis probe that attempted a command before the connection was ready. The smoke script now also checks the worker in a fresh process. Live and offline runs passed for both processes.
-- CI has not run remotely. No cloud resources were provisioned. No authentication, ticket management, realtime chat, AI or billing has been implemented.
+- At the end of Phase 1, CI had not run remotely and no cloud resources had been provisioned.

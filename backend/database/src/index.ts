@@ -18,11 +18,12 @@ export class Stores {
   constructor(
     private readonly env: Environment,
     private readonly warn: (store: string) => void,
+    queryTimeout = timeout,
   ) {
     this.pool = new Pool({
       connectionString: env.DATABASE_URL,
       connectionTimeoutMillis: timeout,
-      query_timeout: timeout,
+      query_timeout: queryTimeout,
       max: 5,
     });
     this.pool.on('error', () => warn('postgres'));
@@ -65,6 +66,16 @@ export class Stores {
     await this.connecting;
     if (!this.mongo.db) throw new Error('Mongo unavailable');
     await this.mongo.db.command({ ping: 1 }, { timeoutMS: timeout });
+  }
+  async chatDb(): Promise<mongoose.mongo.Db> {
+    if (!this.mongo.db || this.mongo.readyState !== 1) await this.mongodb();
+    if (!this.mongo.db) throw new Error('Mongo unavailable');
+    return this.mongo.db;
+  }
+  chatRedis(): Redis {
+    const client = this.redis.duplicate({ lazyConnect: false, enableOfflineQueue: true });
+    client.on('error', () => this.warn('redis'));
+    return client;
   }
   async pingRedis() {
     // The worker probes immediately on boot, before an eager connection would be ready.

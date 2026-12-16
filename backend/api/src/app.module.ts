@@ -17,7 +17,7 @@ import { createLogger, Environment } from '@supportflow/config';
 import { HealthController } from './health/health.controller';
 import { HealthService } from './health/health.service';
 import { Envelope, ErrorFilter } from './http';
-import { IdentityModule } from './identity/identity.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({})
 export class AppModule implements NestModule {
@@ -25,7 +25,7 @@ export class AppModule implements NestModule {
     return {
       module: AppModule,
       imports: [
-        IdentityModule.register(env),
+        ChatModule.register(env),
         ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
         LoggerModule.forRoot({
           pinoHttp: {

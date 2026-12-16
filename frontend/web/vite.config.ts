@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   const target = 'http://127.0.0.1:' + port;
   return {
     plugins: [react(), tailwind()],
+    optimizeDeps: { include: ['@supportflow/contracts'] },
     build: {
       rolldownOptions: {
         output: {
@@ -26,7 +27,12 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       strictPort: true,
-      proxy: { '/api': target, '/health': target, '/docs': target },
+      proxy: {
+        '/api': target,
+        '/health': target,
+        '/docs': target,
+        '/socket.io': { target, ws: true },
+      },
     },
   };
 });

@@ -35,7 +35,15 @@ export class IdentityModule {
         PermissionGuard,
       ],
       controllers: [AuthController, WorkspaceController],
-      exports: [Stores],
+      exports: [
+        Stores,
+        WorkspaceRepository,
+        PermissionGuard,
+        Access,
+        ENV,
+        JwtModule,
+        AccessStrategy,
+      ],
     };
   }
 }

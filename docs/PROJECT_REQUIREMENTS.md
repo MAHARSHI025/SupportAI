@@ -1,5 +1,9 @@
 # SupportFlow AI requirements
 
+See the [Phase 4 guide](CHAT.md) for implemented human chat functions and outstanding production features.
+
+The [Phase 3 guide](SUPPORT.md) distinguishes the implemented support workflow from the full product backlog below.
+
 The product is a shared support platform for independent businesses. Staff can serve several businesses with different permissions. Customers use a portal or a site widget. A failed AI provider must never interrupt ticket creation or human support. [Original brief](./BRIEF.md) is the detailed backlog. [Plan](./DEVELOPMENT_PLAN.md) defines delivery gates.
 
 | Area                  | Product outcome and constraints                                                                                                                                                                                                                                                                             |

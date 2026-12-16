@@ -1,3 +1,5 @@
+export * from './chat';
+export * from './support';
 export type Check = 'up' | 'down';
 export type Role = 'owner' | 'admin' | 'manager' | 'agent';
 export interface Account {

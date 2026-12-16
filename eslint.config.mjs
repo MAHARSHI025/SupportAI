@@ -7,6 +7,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ['**/*.{mjs,cjs}'], languageOptions: { globals: globals.node } },
+  { files: ['frontend/web/public/*.js'], languageOptions: { globals: globals.browser } },
   {
     files: ['frontend/web/src/**/*.{ts,tsx}'],
     rules: {

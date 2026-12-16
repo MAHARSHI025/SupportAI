@@ -22,7 +22,7 @@ import { Mail } from './mail';
 import { WorkspaceRepository } from './workspace.repository';
 import { CreateDto, InviteDto, RoleDto } from './dto';
 
-const Require = (permission: string) => SetMetadata('permission', permission);
+export const Require = (permission: string) => SetMetadata('permission', permission);
 @Injectable()
 export class PermissionGuard implements CanActivate {
   constructor(

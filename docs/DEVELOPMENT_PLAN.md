@@ -11,6 +11,10 @@
 
 ## Subsequent phases
 
+See the [Phase 4 implementation sequence](CHAT.md) for the current chat protocol, testing scope and follow-up work.
+
+See the [Phase 3 schema and implementation sequence](SUPPORT.md) and [local evidence](PROGRESS.md).
+
 | Phase        | Prerequisite and implementation order                                                                        | Exit evidence                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | 2 Identity   | Foundation → sessions → verified accounts → onboarding and invitations → membership, RBAC and tenant context | Rotation/reuse tests, switching and negative isolation tests          |

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SupportFlow · Widget demo</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f6faf9;
+        color: #10263b;
+        font: 18px/1.5 system-ui;
+      }
+      main {
+        max-width: 580px;
+        margin: 18vh 9vw;
+      }
+      h1 {
+        font-size: clamp(38px, 6vw, 72px);
+        line-height: 1.06;
+        letter-spacing: -0.05em;
+        margin: 24px 0;
+      }
+      b {
+        color: #00776f;
+      }
+      p {
+        color: #526477;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <b>SupportFlow / Widget demo</b>
+      <h1>How can we help?</h1>
+      <p>
+        Open the chat button to start a conversation. Keep the workspace inbox open in another tab
+        to reply as an agent.
+      </p>
+      <p id="notice">
+        If the launcher is hidden, check that chat is enabled and this origin is allowed in
+        Settings.
+      </p>
+    </main>
+    <script>
+      const key = new URLSearchParams(location.search).get('key');
+      if (key) {
+        const script = document.createElement('script');
+        script.src = '/supportflow.js';
+        script.dataset.widgetKey = key;
+        document.body.append(script);
+      }
+    </script>
+  </body>
+</html>

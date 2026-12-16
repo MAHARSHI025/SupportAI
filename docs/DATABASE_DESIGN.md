@@ -34,6 +34,8 @@ erDiagram
 
 ## PostgreSQL
 
+Migration 0003 implements the [support schema](SUPPORT.md). Department rosters reference active workspace members at write time. Current assignments live on tickets and revisions in ticket_activities record changes. Tags use arrays and custom values use validated JSONB. Audit and pending outbox entries share a composite key. Skills, shifts, watchers and feedback remain planned.
+
 Use normalized snake_case Drizzle schemas. UUID public keys permit distributed generation. BIGINT identity is suitable for high-volume internal audit order. Use UTC TIMESTAMPTZ, integer minor units plus currency, validated JSONB settings, explicit checks and restrictive deletion. Use expand, backfill, switch, contract migrations with recovery tested first. No automatic DDL at API boot.
 
 - Phase 2 adds global users, sessions with token families, permission catalog, businesses, invitations, settings and tenant memberships unique by (business_id, user_id). Scope role names and grants per business.
@@ -41,6 +43,8 @@ Use normalized snake_case Drizzle schemas. UUID public keys permit distributed g
 - Later add widget configuration, calendars, SLA rules, automation execution history, notification preferences, API keys, integrations and delivery records. Versioned vectors include business, article version, model, dimension and chunk order. Filter by access before returning results. Meter usage and deduplicate provider event IDs. Review EXPLAIN ANALYZE on realistic datasets.
 
 ## MongoDB and consistency
+
+Phase 4 migration 0004 introduces the PostgreSQL chat_widgets table with forced business scope and a key-scoped discovery policy. MongoDB conversations and messages use compound tenant indexes initialized on first chat connection. See the [current model and local file strategy](CHAT.md). The conversation event stream and external file storage below are planned.
 
 Store conversations, individual messages and conversation_events separately. Reference SQL customer and ticket UUIDs with business_id. Index (business_id, assigned_agent_id, updated_at), (business_id, customer_id) and (business_id, conversation_id, created_at, id). Deduplicate by unique business, conversation, sender and client message ID. Apply retention only to temporary sanitized integration_payloads and ai_execution_logs. Keep authoritative audit in SQL.
 
