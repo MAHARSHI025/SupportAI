@@ -22,7 +22,7 @@ export class Stores {
   ) {
     this.pool = new Pool({
       connectionString: env.DATABASE_URL,
-      connectionTimeoutMillis: timeout,
+      connectionTimeoutMillis: env.NODE_ENV === 'test' ? 15000 : timeout,
       query_timeout: queryTimeout,
       max: 5,
     });

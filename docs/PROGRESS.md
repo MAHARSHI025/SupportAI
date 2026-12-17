@@ -1,5 +1,13 @@
 # SupportFlow AI progress
 
+## Phase 5 · Automation and background jobs
+
+Added [automation](AUTOMATION.md) including the BullMQ worker, transactional outbox dispatch, assignment strategies, versioned rules, SLA cycles, escalation, a personal feed and opt-in mail. Owners and admins configure policies. Staff can record a response or reply in a linked conversation. Manual assignment remains the default. See the guide for tests, retry behavior, visibility and remaining work. Phase 6 covers basic AI.
+
+### Phase 5 local verification
+
+Applied 0005 twice. Formatting and ESLint passed. All six Turbo builds succeeded. Passed 14 frontend tests in six isolated suites, six API unit tests, five live API integration scenarios and four worker tests. The worker suite used a disposable SQL schema and Redis queue to verify duplicate scans, capacity, delayed delivery, recovery of overdue targets, opt-out cancellation and reopen cycles. The API tests verified a private note leaves the clock untouched and a retried public reply records the response time once. The built API and worker passed the local smoke test. No external email delivery, multi-host or production load test was performed.
+
 ## Phase 4 · Live communication
 
 Added [live chat and widget setup](CHAT.md), an authenticated agent inbox, queue filtering, presence, typing, private notes, message replies, receipts, private attachments, manual routing and links to tickets. Widget access starts disabled. The Phase 4 guide records security boundaries and remaining limitations. Phase 5 covers automation and background jobs.

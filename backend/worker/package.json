@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "tsc",
+    "test:automation": "node --env-file=../../.env --test test/automation.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "tsc && node --env-file-if-exists=../../.env --watch dist/main.js",
     "start": "node dist/main.js"
@@ -11,14 +12,20 @@
   "dependencies": {
     "@nestjs/common": "^11",
     "@nestjs/core": "^11",
-    "reflect-metadata": "^0.2",
-    "rxjs": "^7",
     "@supportflow/config": "workspace:*",
-    "@supportflow/database": "workspace:*"
+    "@supportflow/contracts": "workspace:*",
+    "@supportflow/database": "workspace:*",
+    "bullmq": "^5.81.6",
+    "luxon": "^3.7.2",
+    "nodemailer": "^10.6.7",
+    "reflect-metadata": "^0.2",
+    "rxjs": "^7"
   },
   "devDependencies": {
     "@supportflow/typescript-config": "workspace:*",
-    "typescript": "~5.9.0",
-    "@types/node": "^24"
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^24",
+    "@types/nodemailer": "^8.0.2",
+    "typescript": "~5.9.0"
   }
 }

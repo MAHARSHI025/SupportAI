@@ -1,6 +1,6 @@
 # SupportFlow AI
 
-A multi-tenant support platform in development. Phase 4 adds a live inbox, standalone customer chat and an embeddable widget. See [chat setup](docs/CHAT.md), [the ticket workflow](docs/SUPPORT.md), [progress](docs/PROGRESS.md) and [identity](docs/IDENTITY.md).
+A multi-tenant support platform in development. Phase 5 adds background processing, routing rules, service targets and notifications. See [automation setup](docs/AUTOMATION.md), [chat](docs/CHAT.md), [tickets](docs/SUPPORT.md), [progress](docs/PROGRESS.md) and [identity](docs/IDENTITY.md).
 
 ## Find your code
 
@@ -13,6 +13,7 @@ frontend/
       features/access/  Homepage, authentication, onboarding and teams
       features/support/ Ticket queue, history, customers and settings
       features/chat/    Agent inbox, customer chat, widget and socket client
+      features/automation/ Routing, service targets, rules and notifications
       features/status/  Health requests, screen and tests
       style.css         Theme and responsive styles
 backend/
@@ -24,9 +25,10 @@ backend/
       identity/         Accounts, sessions, permissions and workspaces
       support/          Tenant-scoped support API and ticket lifecycle
       chat/             Visitor access, widget settings, gateway and message store
+      automation/       Policies, service clocks and member notifications
       http.ts           Response formatting and errors
     test/               API integration tests
-  worker/               Independent Nest process for future jobs
+  worker/               BullMQ dispatcher, assignment, deadlines and notification delivery
   config/               Environment validation and logging
   database/             Connections and Drizzle migrations
 packages/

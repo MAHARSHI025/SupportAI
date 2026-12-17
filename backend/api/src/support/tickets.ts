@@ -137,6 +137,9 @@ export async function saveTicket(ctx: Context, d: TicketDto, id?: string) {
     row = await tx.one<Revision>(
       `UPDATE tickets SET updated_by=$2,subject=$3,description=$4,priority=$5,status=$6,department_id=$7,
  category_id=$8,agent_id=$9,tags=$10,fields=$11,updated_at=clock_timestamp(),version=version+1,
+ routing_retry=CASE WHEN $9::uuid IS NOT NULL THEN NULL
+ WHEN $6='reopened' OR department_id IS DISTINCT FROM $7 THEN now()+interval '1 minute'
+ WHEN agent_id IS NOT NULL THEN NULL ELSE routing_retry END,
  resolved_at=CASE WHEN $6 IN ('resolved','closed') THEN coalesce(resolved_at,clock_timestamp()) END
  WHERE business_id=$1 AND id=$12 AND version=$13 RETURNING id,version`,
       [...values, id, d.version],

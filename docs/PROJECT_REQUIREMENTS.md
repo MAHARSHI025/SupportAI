@@ -1,5 +1,7 @@
 # SupportFlow AI requirements
 
+See [automation](AUTOMATION.md) for the Phase 5 scope, defaults and follow-up work.
+
 See the [Phase 4 guide](CHAT.md) for implemented human chat functions and outstanding production features.
 
 The [Phase 3 guide](SUPPORT.md) distinguishes the implemented support workflow from the full product backlog below.

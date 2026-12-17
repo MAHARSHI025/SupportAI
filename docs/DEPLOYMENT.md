@@ -1,5 +1,7 @@
 # Deployment design
 
+Apply migration 0005 before starting the Phase 5 worker. Use a dedicated Redis instance with persistence and no eviction in production. Never run independent databases against the same production queue namespace. Keep Mailpit on loopback. Review [worker operation and local limits](AUTOMATION.md).
+
 Phase 4 requires migration 0004, WebSocket upgrades on /socket.io, a shared Redis service and write access to the configured MongoDB database. Serve the launcher and customer page with the [widget origin controls](CHAT.md). Local development uses the Vite proxy.
 
 For Phase 3 run `pnpm db:migrate` before starting the updated API. The local database role must enforce row security. Retain pending outbox rows for the future automation relay.

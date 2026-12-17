@@ -11,6 +11,8 @@ interface Thread extends Omit<Conversation, 'unread' | 'preview'> {
   visitorRead: number;
 }
 interface Message extends ChatMessage {
+  linkedTicket?: string | null;
+  assignedAgent?: string | null;
   business: string;
   conversation: string;
   sender: string;
@@ -23,7 +25,35 @@ export interface Actor {
 }
 type Input = Record<string, unknown>;
 const limit = 40;
-const safe = { _id: 0, business: 0, conversation: 0, sender: 0, content: 0 };
+const safe = {
+  _id: 0,
+  business: 0,
+  conversation: 0,
+  sender: 0,
+  content: 0,
+  linkedTicket: 0,
+  assignedAgent: 0,
+};
+async function signal(
+  tx: Transaction,
+  business: string,
+  id: string,
+  m: Pick<Message, 'seq' | 'internal' | 'side' | 'time' | 'linkedTicket' | 'assignedAgent'>,
+) {
+  if (m.internal) return;
+  const sent = new Date(m.time);
+  if (m.side === 'staff' && m.linkedTicket) {
+    await tx.rows(
+      'UPDATE sla_cycles SET first_at=$3,dirty=true WHERE business_id=$1 AND ticket_id=$2 AND resolved_at IS NULL AND first_at IS NULL AND started_at<=$3',
+      [business, m.linkedTicket, sent],
+    );
+  } else if (m.side === 'visitor') {
+    await tx.rows(
+      "INSERT INTO chat_signals(business_id,signal,ticket_id,kind,created_at,agent_id) VALUES($1,$2,$3,'message',$4,$5) ON CONFLICT DO NOTHING",
+      [business, id + '-' + m.seq, m.linkedTicket, sent, m.assignedAgent],
+    );
+  }
+}
 @Injectable()
 export class ChatStore {
   private indexes?: Promise<void>;
@@ -169,9 +199,14 @@ export class ChatStore {
         sender = staff?.id ?? 'visitor';
       const duplicate = await messages.findOne(
         { ...scope, sender, id: clientId },
-        { projection: { seq: 1 } },
+        {
+          projection: { seq: 1, internal: 1, side: 1, time: 1, linkedTicket: 1, assignedAgent: 1 },
+        },
       );
-      if (duplicate) return { seq: duplicate.seq };
+      if (duplicate) {
+        if ('linkedTicket' in duplicate) await signal(tx, business, id, duplicate);
+        return { seq: duplicate.seq };
+      }
       check(!thread?.closed);
       const body = string(q.body, 4000);
       const internal = q.internal === true;
@@ -217,22 +252,23 @@ export class ChatStore {
           { upsert: true, returnDocument: 'after' },
         )) ?? undefined,
       );
-      await messages.insertOne(
-        {
-          ...scope,
-          sender,
-          id: clientId,
-          seq: updated.seq,
-          time,
-          side: staff ? 'staff' : 'visitor',
-          author: staff?.name ?? person.name,
-          body,
-          internal,
-          ...(reply ? { reply } : {}),
-          ...data,
-        },
-        { writeConcern: { w: 'majority' } },
-      );
+      const message: Message = {
+        ...scope,
+        linkedTicket: updated.ticketId,
+        assignedAgent: updated.agentId,
+        sender,
+        id: clientId,
+        seq: updated.seq,
+        time,
+        side: staff ? 'staff' : 'visitor',
+        author: staff?.name ?? person.name,
+        body,
+        internal,
+        ...(reply ? { reply } : {}),
+        ...data,
+      };
+      await messages.insertOne(message, { writeConcern: { w: 'majority' } });
+      await signal(tx, business, id, message);
       return { seq: updated.seq };
     }
     if (!thread) throw new ForbiddenException();
@@ -256,6 +292,10 @@ export class ChatStore {
       const rating = integer(q.rating);
       check(thread.closed && rating >= 1 && rating <= 5);
       await threads.updateOne(key, { $set: { rating } });
+      await tx.rows(
+        "INSERT INTO chat_signals(business_id,signal,ticket_id,kind,created_at,agent_id) VALUES($1,$2,$3,'feedback',now(),$4) ON CONFLICT DO NOTHING",
+        [business, id + '-rating-' + thread.version, thread.ticketId, thread.agentId],
+      );
       return { rating };
     }
     if (op === 'manage' && staff) {

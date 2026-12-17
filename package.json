@@ -11,6 +11,7 @@
     "dev:frontend": "turbo run dev --filter=@supportflow/web",
     "dev:backend": "turbo run dev --filter=@supportflow/api --filter=@supportflow/worker",
     "test": "turbo run test",
+    "test:automation": "turbo run build --filter=@supportflow/worker && pnpm --filter @supportflow/worker test:automation",
     "test:identity": "turbo run build --filter=@supportflow/api && pnpm --filter @supportflow/api test:identity",
     "typecheck": "turbo run typecheck",
     "lint": "eslint . --max-warnings 0",

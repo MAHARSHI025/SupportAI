@@ -34,6 +34,8 @@ erDiagram
 
 ## PostgreSQL
 
+Migration 0005 adds automation_settings, automation_runs, sla_cycles, agent_presence, notifications, notification_preferences and chat_signals under forced tenant scope. The worker_directory table exposes only opaque workspace IDs for discovery. A trigger captures lifecycle changes even during worker downtime. See [automation](AUTOMATION.md).
+
 Migration 0003 implements the [support schema](SUPPORT.md). Department rosters reference active workspace members at write time. Current assignments live on tickets and revisions in ticket_activities record changes. Tags use arrays and custom values use validated JSONB. Audit and pending outbox entries share a composite key. Skills, shifts, watchers and feedback remain planned.
 
 Use normalized snake_case Drizzle schemas. UUID public keys permit distributed generation. BIGINT identity is suitable for high-volume internal audit order. Use UTC TIMESTAMPTZ, integer minor units plus currency, validated JSONB settings, explicit checks and restrictive deletion. Use expand, backfill, switch, contract migrations with recovery tested first. No automatic DDL at API boot.

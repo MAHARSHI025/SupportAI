@@ -48,7 +48,13 @@ beforeAll(async () => {
   await admin.transaction(async (tx) => {
     await tx.rows('CREATE SCHEMA ' + schema);
     await tx.rows('SET LOCAL search_path TO ' + schema);
-    for (const file of ['0001_identity', '0002_inbox', '0003_support', '0004_chat']) {
+    for (const file of [
+      '0001_identity',
+      '0002_inbox',
+      '0003_support',
+      '0004_chat',
+      '0005_automation',
+    ]) {
       await tx.rows(await readFile('../database/migrations/' + file + '.sql', 'utf8'));
     }
   });
@@ -268,6 +274,35 @@ test('support desk enforces routing, isolation, tenant numbering, revisions and 
     .set(agent)
     .expect(201);
   const defaults = (await get('/support')).settings;
+  const policy = (await get('/automation')).policy;
+  expect(policy.strategy).toBe('manual');
+  await client()
+    .put(base + '/automation')
+    .set(agent)
+    .send(policy)
+    .expect(403);
+  await put('/automation', { ...policy, unsafe: 'no' }).expect(400);
+  await put('/automation', {
+    ...policy,
+    agents: [{ id: randomUUID(), capacity: 2, enabled: true, skills: [], shift: '' }],
+  }).expect(400);
+  await put('/automation', { ...policy, strategy: 'least_busy' }).expect(200);
+  await put('/automation', policy).expect(409);
+  expect((await get('/automation')).policy.version).toBe(1);
+  await client()
+    .put(base + '/notifications/preferences')
+    .set(agent)
+    .send({ inApp: false, email: true })
+    .expect(200);
+  const ownFeed = (
+    await client()
+      .post(base + '/notifications/sync')
+      .set(agent)
+      .send({})
+      .expect(201)
+  ).body.data;
+  expect(ownFeed.email).toBe(true);
+  expect((await post('/notifications/sync', {})).email).toBe(false);
   await client()
     .put(base + '/settings')
     .set(agent)
@@ -384,6 +419,15 @@ test('support desk enforces routing, isolation, tenant numbering, revisions and 
   ]);
   expect((await get('/tickets?customerId=' + customer.id)).items).toHaveLength(3);
   const path = '/tickets/' + created[0].id;
+  const secondPath = '/tickets/' + created[1].id;
+  expect((await get(secondPath + '/sla')).cycle).toBe(1);
+  await post(secondPath + '/responded', {});
+  expect((await get(secondPath + '/sla')).firstAt).toBeTruthy();
+  await client()
+    .get(other + secondPath + '/sla')
+    .set(owner)
+    .expect(200)
+    .expect((res) => expect(res.body.data).toBeNull());
   await client()
     .get(other + path)
     .set(owner)
@@ -411,6 +455,7 @@ test('support desk enforces routing, isolation, tenant numbering, revisions and 
     expect(Boolean(detail.resolvedAt)).toBe(['resolved', 'closed'].includes(status));
   }
   const history = await get(path + '/activity');
+  expect((await get(path + '/sla')).cycle).toBe(2);
   expect(history.items).toHaveLength(version);
   expect(history.items[0].note).toBe('Internal reopened');
   const db = app.get(Stores);
@@ -542,11 +587,58 @@ test(
       expect(history.messages[1].reply.body).toBe('Hello');
       expect((await call(back, 'download', { seq: 3 })).data.bytes.toString()).toBe('read me');
       expect((await call(stranger, 'download', { seq: 3 })).ok).toBe(false);
+      const desk = teams + '/' + business;
+      const contact = (
+        await client()
+          .post(desk + '/customers')
+          .set(owner)
+          .send({
+            name: 'Customer',
+            version: 0,
+            active: true,
+            email: 'chat-contact@example.test',
+            phone: '',
+            company: '',
+            country: '',
+            tags: [],
+            notes: '',
+            fields: {},
+          })
+          .expect(201)
+      ).body.data;
+      const linked = (
+        await client()
+          .post(desk + '/tickets')
+          .set(owner)
+          .send({
+            version: 0,
+            customerId: contact.id,
+            subject: 'Chat',
+            description: 'Question',
+            agentId: null,
+            departmentId: null,
+            categoryId: null,
+            priority: 'medium',
+            source: 'live_chat',
+            status: 'open',
+            fields: {},
+            tags: [],
+            note: '',
+          })
+          .expect(201)
+      ).body.data;
+      const clock = async () =>
+        (
+          await client()
+            .get(desk + '/tickets/' + linked.id + '/sla')
+            .set(owner)
+            .expect(200)
+        ).body.data;
       const changes = {
         version: 1,
         agentId: account.user.id,
         departmentId: null,
-        ticketId: null,
+        ticketId: linked.id,
         tags: ['urgent'],
         closed: true,
       };
@@ -557,6 +649,22 @@ test(
       expect((await call(agent, 'manage', { ...changes, version: 2, closed: false })).ok).toBe(
         true,
       );
+      expect(
+        (
+          await call(agent, 'send', {
+            clientId: randomUUID(),
+            body: 'Private update',
+            internal: true,
+          })
+        ).ok,
+      ).toBe(true);
+      expect((await clock()).firstAt).toBeNull();
+      const reply = { clientId: randomUUID(), body: 'Customer reply' };
+      expect((await call(agent, 'send', reply)).ok).toBe(true);
+      const timestamp = (await clock()).firstAt;
+      expect(timestamp).toBeTruthy();
+      expect((await call(agent, 'send', reply)).ok).toBe(true);
+      expect((await clock()).firstAt).toBe(timestamp);
       await client()
         .put(widget)
         .set(owner)

@@ -1,3 +1,4 @@
+export * from './automation';
 export * from './chat';
 export * from './support';
 export type Check = 'up' | 'down';

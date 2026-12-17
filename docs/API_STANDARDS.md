@@ -1,5 +1,7 @@
 # HTTP contract
 
+Phase 5 routes are relative to /api/v1/workspaces/:id. Owners and admins read and replace versioned rules via GET and PUT /automation and retry exhausted work via POST /automation/retry. Members use POST /notifications/sync for presence and feed, PUT /notifications/preferences and POST /notifications/read with an optional notice UUID. GET /tickets/:ticket/sla returns the latest cycle or null. POST /tickets/:ticket/responded records an external first response. See [automation](AUTOMATION.md).
+
 The [chat protocol](CHAT.md) documents the HTTP widget configuration and visitor session endpoints, acknowledged Socket.IO requests and exclusive sequence pagination.
 
 The [Phase 3 API](SUPPORT.md) uses versioned PUT for complete customer, ticket and settings edits. Lists currently return 20 rows per page and a more flag. Cursor pagination is planned.

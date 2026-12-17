@@ -1,3 +1,4 @@
+import { ServiceClock } from '../automation/Notifications';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
@@ -273,6 +274,7 @@ function Timeline({ ticket }: { ticket: Ticket }) {
   }
   return (
     <section className="sd-panel sd-log">
+      <ServiceClock ticket={ticket} />
       <h2>Activity</h2>
       {!list.data || list.error ? (
         <State error={list.error} retry={list.refetch} />

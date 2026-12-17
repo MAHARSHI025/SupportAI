@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { Notifications } from '../automation/Notifications';
+import { Workflow } from 'lucide-react';
+const Automation = lazy(() => import('../automation/Automation'));
 import { NavLink, Navigate, Route, Routes } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { TicketCheck, ContactRound, UsersRound, Settings2, MessagesSquare } from 'lucide-react';
@@ -65,11 +68,28 @@ export function Desk({
                 Settings
               </NavLink>
             )}
+            {config.permissions.includes('settings:manage') && (
+              <NavLink to={root + '/automation'}>
+                <Workflow />
+                Automation
+              </NavLink>
+            )}
           </nav>
         </aside>
         <div className="sd-page">
+          <Notifications />
           {query.error && <State error={query.error} retry={query.refetch} />}
           <Routes>
+            {config.permissions.includes('settings:manage') && (
+              <Route
+                path="automation"
+                element={
+                  <Suspense fallback={<p>Loading…</p>}>
+                    <Automation />
+                  </Suspense>
+                }
+              />
+            )}
             <Route
               path="inbox"
               element={

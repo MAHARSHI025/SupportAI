@@ -11,6 +11,8 @@
 
 ## Subsequent phases
 
+See the [Phase 5 worker and verification plan](AUTOMATION.md).
+
 See the [Phase 4 implementation sequence](CHAT.md) for the current chat protocol, testing scope and follow-up work.
 
 See the [Phase 3 schema and implementation sequence](SUPPORT.md) and [local evidence](PROGRESS.md).

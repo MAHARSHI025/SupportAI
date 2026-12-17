@@ -1,5 +1,7 @@
 # Trust boundaries
 
+Phase 5 permits owners and admins to configure validated rules without executable code. Worker jobs carry identifiers. Every operation opens a transaction-local tenant scope and checks active business status. Notifications are member-scoped and email is opt-in. Keep Redis private and use a dedicated non-evicting instance for production BullMQ. See [automation](AUTOMATION.md).
+
 ## Foundation
 
 Validate server configuration before binding. Keep credentials in ignored environment files, bind local services to loopback and restrict access to remote databases. Expose only probe states and generated request IDs. Apply body limits, DTO allowlists, explicit CORS origin, Helmet, throttling and sanitized failures. Log selected metadata only. Disable interactive API docs in production. Health probes convey availability, so restrict access at ingress before public deployment. Local development credentials are unsuitable for production.
