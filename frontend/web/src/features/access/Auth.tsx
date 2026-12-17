@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ArrowRight, Check, Eye, EyeOff, MailCheck } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, MailCheck } from 'lucide-react';
 import type { SignIn } from '@supportflow/contracts';
 import { api, explain } from '../../app/client';
 import { Logo } from './Landing';
@@ -147,7 +147,7 @@ export function Auth({
                 )}
                 {!link && (
                   <label>
-                    Work email
+                    <span className="sf-field-label"><Mail size={15} /> Work email</span>
                     <input
                       {...form.register('email')}
                       type="email"
@@ -160,7 +160,7 @@ export function Auth({
                 {(login || link) && (
                   <div>
                     <div className="sf-row">
-                      <label htmlFor="password">{login ? 'Password' : 'New password'}</label>
+                      <label htmlFor="password"><span className="sf-field-label"><LockKeyhole size={15} /> {login ? 'Password' : 'New password'}</span></label>
                       {login && <Link to="/forgot-password">Forgot password?</Link>}
                     </div>
                     <div className="sf-password">
@@ -184,8 +184,11 @@ export function Auth({
                 )}
                 {notice && <div role="alert">{notice}</div>}
                 <button className="sf-btn" disabled={isSubmitting}>
-                  {isSubmitting ? 'Please wait…' : action}
-                  <ArrowRight size={17} />
+                  {isSubmitting ? (
+                    <><span className="sf-submit-loader" aria-hidden="true" /> Please wait…</>
+                  ) : (
+                    <>{action}<ArrowRight size={17} /></>
+                  )}
                 </button>
               </form>
             </>

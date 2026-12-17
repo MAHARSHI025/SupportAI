@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import type { Catalog, Revision, Values } from '@supportflow/contracts';
 import { notify } from '../../app/Feedback';
 import { api, cache, explain } from '../../app/client';
+import { Skeleton } from '../../app/Skeleton';
 
 export const DeskContext = createContext<
   (Catalog & { base: string; root: string; me: string }) | null
@@ -56,7 +57,7 @@ export function State({ error, retry }: { error: unknown; retry: () => unknown }
       {issue(error)} <button onClick={() => retry()}>Retry</button>
     </p>
   ) : (
-    <p role="status">Loading…</p>
+    <Skeleton variant="cards" />
   );
 }
 export function Submit({

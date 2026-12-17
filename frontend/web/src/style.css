@@ -1,5 +1,45 @@
 @import 'tailwindcss';
 
+html {
+  scrollbar-color: #6354de #f1efff;
+  scrollbar-width: thin;
+  overflow-x: hidden;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+* {
+  scrollbar-color: #6354de #f1efff;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #887aff, #5545cf);
+  border: 0;
+  border-radius: 99px;
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #4938c6;
+}
+
 body {
   font-family: 'Inter Variable', sans-serif;
 }

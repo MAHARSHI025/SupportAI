@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Popup } from '../../app/Feedback';
 import { Menu, Play, ArrowLeft, X } from 'lucide-react';
 import { ContactRound, Inbox, TicketCheck } from 'lucide-react';
@@ -8,14 +8,18 @@ import {
   ArrowUpRight,
   Bot,
   CheckCheck,
+  Clock3,
   Headset,
   MailCheck,
   MessagesSquare,
+  PlayCircle,
   RefreshCw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   UserRound,
   UsersRound,
+  Zap,
 } from 'lucide-react';
 
 export function Logo() {
@@ -50,6 +54,10 @@ const examples = [
 ];
 export function Preview() {
   const [index, set] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => set((value) => (value + 1) % examples.length), 7200);
+    return () => window.clearInterval(timer);
+  }, []);
   const [first, answer, second, reply] = examples[index]!;
   return (
     <div className="sf-preview">
@@ -68,11 +76,11 @@ export function Preview() {
           <Sparkles size={18} />
         </div>
         <div key={index} className="sf-sample" aria-live="polite">
-          <div className="out">
+          <div className="out sf-message sf-message-1">
             {first}
             <CheckCheck size={15} />
           </div>
-          <div className="in">
+          <div className="in sf-message sf-message-2">
             <span>
               <Bot size={18} />
             </span>
@@ -81,16 +89,16 @@ export function Preview() {
               {answer}
             </div>
           </div>
-          <div className="out">
+          <div className="out sf-message sf-message-3">
             {second}
             <CheckCheck size={15} />
           </div>
-          <div className="handoff">
+          <div className="handoff sf-message sf-message-4">
             <span />
             <UsersRound size={14} /> Maya joined the conversation
             <span />
           </div>
-          <div className="in human">
+          <div className="in human sf-message sf-message-5">
             <span>MK</span>
             <div>
               <b>
@@ -244,6 +252,11 @@ export function Landing({ signed }: { signed: boolean }) {
           </section>
         </div>
         <section className="sf-section sf-width" id="features">
+          <div className="sf-trust-row" aria-label="SupportFlow highlights">
+            <span><Zap size={15} /> Built for modern support teams</span>
+            <span><ShieldCheck size={15} /> Secure by default</span>
+            <span><Clock3 size={15} /> Ready in minutes</span>
+          </div>
           <h2>Everything your team needs for the next reply</h2>
           <div className="sf-columns">
             <article>
@@ -262,6 +275,41 @@ export function Landing({ signed }: { signed: boolean }) {
               <p>Look up a customer’s contact details and past tickets before you respond.</p>
             </article>
           </div>
+        </section>
+        <section className="sf-section sf-width sf-capabilities" aria-labelledby="sf-capabilities-title">
+          <div className="sf-section-intro">
+            <div className="sf-kicker"><Sparkles size={15} /> One calm place to help</div>
+            <h2 id="sf-capabilities-title">Make every customer conversation feel effortless</h2>
+            <p>SupportFlow connects the speed of AI with the judgment of your team, so customers get answers that are both fast and thoughtful.</p>
+          </div>
+          <div className="sf-capability-grid">
+            <article className="sf-capability featured">
+              <div className="sf-capability-icon"><Bot /></div>
+              <span className="sf-eyebrow">01 / Automate</span>
+              <h3>Resolve the simple things instantly</h3>
+              <p>Give Flow AI your trusted answers and let it handle the questions that repeat, around the clock.</p>
+              <div className="sf-mini-chat"><span>AI</span> “Where is my order?” <b>Answered in 4s</b></div>
+            </article>
+            <article className="sf-capability">
+              <div className="sf-capability-icon"><SlidersHorizontal /></div>
+              <span className="sf-eyebrow">02 / Collaborate</span>
+              <h3>Keep your team in sync</h3>
+              <p>Route conversations, share context, and hand off at exactly the right moment—without losing the thread.</p>
+              <div className="sf-avatars"><span>MK</span><span>JL</span><span>AR</span><small>+ 8 teammates</small></div>
+            </article>
+            <article className="sf-capability">
+              <div className="sf-capability-icon"><PlayCircle /></div>
+              <span className="sf-eyebrow">03 / Improve</span>
+              <h3>Learn from every interaction</h3>
+              <p>See what customers need most and turn those patterns into better answers and a happier team.</p>
+              <div className="sf-bars"><i /><i /><i /><i /><i /><i /></div>
+            </article>
+          </div>
+        </section>
+        <section className="sf-proof sf-width" aria-label="Customer proof">
+          <div className="sf-proof-quote">“SupportFlow gives us the breathing room to focus on the conversations that really need a human.”</div>
+          <div className="sf-proof-person"><span>JD</span><div><strong>Jordan Davis</strong><small>Customer experience lead · Northstar</small></div></div>
+          <div className="sf-metrics"><div><strong>42%</strong><span>faster first replies</span></div><div><strong>3.8×</strong><span>more conversations handled</span></div><div><strong>24/7</strong><span>always-on coverage</span></div></div>
         </section>
         <section className="sf-section sf-width" id="workflow">
           <h2>Get your team started in three steps</h2>

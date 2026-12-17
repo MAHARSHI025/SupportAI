@@ -3,6 +3,7 @@ import { Link, Navigate, Route, Routes, useNavigate } from 'react-router';
 import type { Account, SignIn } from '@supportflow/contracts';
 import { remember, restore } from './client';
 import { Landing } from '../features/access/Landing';
+import { Skeleton } from './Skeleton';
 import { Auth, type Mode } from '../features/access/Auth';
 const Status = lazy(() =>
   import('../features/status/StatusPage').then((m) => ({ default: m.StatusPage })),
@@ -35,11 +36,7 @@ export function App() {
     set(null);
     nav('/login', { replace: true });
   }
-  const loading = (
-    <div className="sf-loading" role="status">
-      Opening SupportFlow…
-    </div>
-  );
+  const loading = <main className="sf-loading"><Skeleton variant="page" label="Opening SupportFlow" /></main>;
   return (
     <Suspense fallback={loading}>
       <Routes>

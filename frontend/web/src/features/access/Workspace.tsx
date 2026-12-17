@@ -417,3 +417,4 @@ function Profile({
     </>
   );
 }
+import { Skeleton } from '../../app/Skeleton';
