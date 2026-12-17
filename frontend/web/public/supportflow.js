@@ -6,7 +6,12 @@
   const frame = document.createElement('iframe');
   frame.src = origin + '/chat/' + key;
   frame.title = 'Support chat';
-  frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-downloads');
+  // The visitor chat contains forms for contact details and messages.
+  // Keep the iframe sandboxed while allowing those forms to submit.
+  frame.setAttribute(
+    'sandbox',
+    'allow-scripts allow-same-origin allow-forms allow-downloads',
+  );
   frame.style.cssText =
     'display:none;position:fixed;bottom:14px;z-index:2147483646;border:0;background:transparent;max-width:calc(100vw - 28px);max-height:calc(100dvh - 28px);color-scheme:light';
   window.addEventListener('message', (event) => {
