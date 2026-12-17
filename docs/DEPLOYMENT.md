@@ -1,5 +1,20 @@
 # Deployment design
 
+## Vercel production
+
+Deploy the repository root on Node 24 with the checked-in `vercel.json`. Vite serves the React app from `frontend/web/dist`. The Node function in `api/server.mjs` starts the compiled NestJS server once per instance and handles `/api/`, `/health/` and `/socket.io/`. The remaining routes use React Router. Leave `VITE_API_URL` unset for same-origin cookies and use the exact public HTTPS origin for `WEB_ORIGIN`.
+
+Set the following variables in the production environment. Keep preview credentials separate.
+
+- `DATABASE_URL` uses the restricted PostgreSQL login. The Supabase session pooler uses port 5432 and a project-qualified username. Put the provider CA in `DATABASE_CA` as multiline PEM. Omit SSL query parameters so pg uses the supplied CA.
+- `MONGODB_URI` targets the supportflow database. For Atlas, include TLS and the correct authentication database.
+- `REDIS_URL` serves Socket.IO and BullMQ. Prefer `rediss://` and configure a dedicated persistent service with no eviction.
+- `JWT_SECRET` is a random signing key of at least 48 characters. `SMTP_URL` uses URL-encoded credentials and STARTTLS. `MAIL_FROM` uses an approved sending domain.
+
+The Supabase deployment uses private schemas `supportflow` and `supportflow_migrations`. Apply future migrations from a secure migration environment with the migration role, `SUPPORTFLOW_PRIVATE_SCHEMA=1`, and `pnpm db:migrate`. Grant the runtime role access to new objects as needed. Keep the migration role out of the deployed app. Local development uses the default schema.
+
+The automation daemon runs `Dockerfile.worker` with the same production variables. Check daemon startup logs separately. After changing variables, redeploy and check `/status`, `/health/ready`, a direct visit to `/login`, and an authenticated session. The readiness endpoint checks the three data stores. Test mail delivery separately.
+
 Apply migration 0005 before starting the Phase 5 worker. Use a dedicated Redis instance with persistence and no eviction in production. Never run independent databases against the same production queue namespace. Keep Mailpit on loopback. Review [worker operation and local limits](AUTOMATION.md).
 
 Phase 4 requires migration 0004, WebSocket upgrades on /socket.io, a shared Redis service and write access to the configured MongoDB database. Serve the launcher and customer page with the [widget origin controls](CHAT.md). Local development uses the Vite proxy.

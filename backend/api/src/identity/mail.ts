@@ -10,6 +10,7 @@ export const digest = (token: string) => createHash('sha256').update(token).dige
 export class Mail {
   constructor(@Inject(ENV) private readonly env: Environment) {}
   async send(to: string, subject: string, message: string, path: string) {
+    if (!this.env.SMTP_URL || !this.env.MAIL_FROM) throw new ServiceUnavailableException();
     const url = new URL(this.env.SMTP_URL);
     url.searchParams.set('connectionTimeout', '5000');
     url.searchParams.set('greetingTimeout', '5000');

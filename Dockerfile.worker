@@ -1,0 +1,12 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY packages ./packages
+COPY backend/config ./backend/config
+COPY backend/database ./backend/database
+COPY backend/worker ./backend/worker
+RUN pnpm install --frozen-lockfile && pnpm turbo run build --filter=@supportflow/worker
+ENV NODE_ENV=production
+USER node
+CMD ["node", "backend/worker/dist/main.js"]

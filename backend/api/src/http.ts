@@ -13,6 +13,7 @@ import { map } from 'rxjs';
 import type { Request, Response } from 'express';
 import type { Failure, Success } from '@supportflow/contracts';
 import { NotReady } from './health/health.service';
+import { StoreUnavailable } from '@supportflow/database';
 
 @Injectable()
 export class Envelope implements NestInterceptor {
@@ -46,7 +47,12 @@ export class ErrorFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const requestId = String(ctx.getRequest<Request>().id);
-    const statusCode = error instanceof HttpException ? error.getStatus() : 500;
+    const statusCode =
+      error instanceof HttpException
+        ? error.getStatus()
+        : error instanceof StoreUnavailable
+          ? 503
+          : 500;
     const [code, message] =
       errors[statusCode] ??
       (statusCode >= 500
